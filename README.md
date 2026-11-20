@@ -22,7 +22,7 @@ Baza AI is a production-ready WhatsApp assistant that runs entirely on free-tier
 
 ---
 
-## ✨ Features
+## Features
 
 | Feature | Description |
 |---|---|
@@ -35,7 +35,7 @@ Baza AI is a production-ready WhatsApp assistant that runs entirely on free-tier
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 WhatsApp User
@@ -144,7 +144,7 @@ In your Meta app dashboard, go to **WhatsApp → Configuration**:
 
 ---
 
-## 🧪 Running the App
+## Running the App
 
 ```bash
 npm run dev      # Development mode — auto-restarts on file changes
@@ -181,7 +181,7 @@ Free-tier hosts spin down after inactivity, pausing the internal cron tick. An e
 
 ---
 
-## 🔐 Security
+## Security
 
 - **Webhook Signature Verification** — every `POST /webhook` is validated against Meta's `X-Hub-Signature-256` header (HMAC-SHA256 over the raw body, keyed with `META_APP_SECRET`). Requests without a valid signature are rejected with `401`.
 - **Message Deduplication** — Meta retries unconfirmed deliveries. Each message ID is atomically claimed in `processed_messages` before processing, so retries are silently discarded.
@@ -192,7 +192,7 @@ Free-tier hosts spin down after inactivity, pausing the internal cron tick. An e
 
 ---
 
-## 🔑 Generating a Permanent WhatsApp Token
+## Generating a Permanent WhatsApp Token
 
 The token from the "Try it out" quick-start expires after **24 hours**. For production, generate a permanent one via a System User:
 
@@ -204,7 +204,7 @@ The token from the "Try it out" quick-start expires after **24 hours**. For prod
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 **Webhook verifies but no messages arrive**
 
@@ -224,7 +224,7 @@ curl -X POST "https://graph.facebook.com/v21.0/<WABA_ID>/subscribed_apps" \
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License with Attribution Requirement**.  
 See the [LICENSE](./LICENSE) file for full terms.
@@ -235,6 +235,6 @@ Any use or derivative of this project must include visible credit to **Sam Muson
 
 <div align="center">
 
-Made with ☕ by [Sam Musoni](https://github.com/nshh123)
+Made by [Sam Musoni](https://github.com/nshh123)
 
 </div>
