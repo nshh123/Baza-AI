@@ -1,174 +1,240 @@
-# Baza AI
+<div align="center">
 
-A WhatsApp personal assistant built entirely on free-tier infrastructure. Baza AI talks to users over WhatsApp, remembers facts about them, manages a daily task list, and sends reminders — all through natural conversation, powered by Gemini's function calling.
+# 🤖 Baza AI
 
-## Features
+**A fully free-tier WhatsApp AI personal assistant with long-term memory, reminders, and task management.**
 
-- **Natural conversation** over WhatsApp — text messages and voice notes
-- **Long-term memory** — the assistant decides on its own when to save a preference, goal, or fact about the user, and recalls it in future conversations
-- **Reminders** — schedule a one-time reminder in natural language; a background job dispatches it on WhatsApp at the right time
-- **Daily task list** — add, track, and review tasks conversationally
-- **Conversation history** — recent turns are fed back as context so replies stay coherent across a session
+[![License: MIT with Attribution](https://img.shields.io/badge/License-MIT%20with%20Attribution-blue.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Gemini](https://img.shields.io/badge/Gemini-2.0%20Flash-4285F4?logo=google&logoColor=white)](https://aistudio.google.com)
+[![Supabase](https://img.shields.io/badge/Supabase-Free%20Tier-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 
-## Architecture
+*Built by [Sam Musoni](https://github.com/nshh123)*
+
+</div>
+
+---
+
+## Overview
+
+Baza AI is a production-ready WhatsApp assistant that runs entirely on free-tier infrastructure — no paid APIs, no paid hosting. It carries on natural conversations over WhatsApp, remembers facts about its users over time, manages daily tasks, and fires reminders at the right moment, all driven by Gemini 2.0 Flash's function-calling capabilities.
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 💬 **Natural Conversation** | Understands text messages and voice notes over WhatsApp |
+| 🧠 **Long-Term Memory** | Autonomously decides when to save preferences, goals, or facts — recalls them in future sessions |
+| ⏰ **Reminders** | Schedule reminders in plain language; a background job dispatches them at exactly the right time |
+| ✅ **Daily Task List** | Add, complete, and review tasks through natural conversation |
+| 🔄 **Conversation History** | Recent turns are injected as context, keeping replies coherent across a session |
+| 🔒 **Secure by Default** | HMAC-SHA256 webhook signature verification, atomic deduplication for messages and reminders |
+
+---
+
+## 🏗️ Architecture
 
 ```
-WhatsApp user
-     │
-     ▼
+WhatsApp User
+      │
+      ▼
 Meta Cloud API  ──POST──▶  /webhook  (Express)
-                              │
-                              │  1. Verify X-Hub-Signature-256 (HMAC-SHA256)
-                              │  2. Claim message ID (skip if already processed)
-                              │  3. Fetch user + memories + history + tasks (Supabase)
-                              │  4. Ask Gemini 2.0 Flash, with tools:
-                              │       save_memory · create_reminder · add_task · get_daily_plan
-                              │  5. Persist any tool calls + the conversation turn
-                              ▼
-                    Meta Cloud API  ──▶  reply sent back to user
-
-Background: a node-cron job polls `reminders` every minute and dispatches any that are due.
-On a free-tier host that sleeps when idle, that internal tick can't fire while asleep —
-an external scheduler hits `POST /cron/check-reminders` every minute instead, which both
-wakes the service and runs the same dispatch logic. See [Deployment](#deployment).
+                               │
+                               ├─ 1. Verify X-Hub-Signature-256 (HMAC-SHA256)
+                               ├─ 2. Atomically claim message ID (idempotency)
+                               ├─ 3. Fetch user profile, memories, history & tasks (Supabase)
+                               ├─ 4. Run Gemini 2.0 Flash with tool declarations:
+                               │       save_memory · create_reminder · add_task · get_daily_plan
+                               └─ 5. Persist tool calls + conversation turn → reply via Meta API
 ```
+
+> [!NOTE]
+> On free-tier hosts that sleep when idle, the internal `node-cron` tick can't fire while the process is suspended. An external scheduler (e.g. cron-job.org) hits `POST /cron/check-reminders` every minute, which both wakes the host *and* triggers reminder dispatch in one request.
+
+### Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Runtime | Node.js + TypeScript, Express |
-| AI / NLU | Gemini 2.0 Flash (`@google/genai`), function calling |
-| Data | Supabase (Postgres) |
-| Messaging | Meta WhatsApp Cloud API |
-| Scheduling | `node-cron` |
+| **Runtime** | Node.js 18+ · TypeScript 5.x · Express |
+| **AI / NLU** | Gemini 2.0 Flash (`@google/genai`) with function calling |
+| **Database** | Supabase (Postgres, free tier) |
+| **Messaging** | Meta WhatsApp Cloud API |
+| **Scheduling** | `node-cron` + external cron trigger |
 
-## Project structure
+---
+
+## 📁 Project Structure
 
 ```
-src/
-├── index.ts                  Express app, middleware, route wiring, scheduler startup
-├── controllers/
-│   └── webhook.ts            Meta webhook verification, signature check, message routing
-├── services/
-│   ├── gemini.ts              Conversation engine + tool declarations
-│   ├── supabase.ts            All database access (users, memory, tasks, reminders, dedup)
-│   ├── whatsapp.ts            Send messages / download media via Meta Graph API
-│   └── scheduler.ts           Cron job that dispatches due reminders
-└── types/
-    └── index.ts               Shared types (DB rows, webhook payloads)
-supabase_schema.sql            Postgres schema — run this in the Supabase SQL Editor
+baza-ai/
+├── src/
+│   ├── index.ts                   # Express app, middleware, route wiring, scheduler startup
+│   ├── controllers/
+│   │   └── webhook.ts             # Meta webhook verification, signature check, message routing
+│   ├── services/
+│   │   ├── gemini.ts              # Conversation engine and tool declarations
+│   │   ├── supabase.ts            # All database access (users, memory, tasks, reminders, dedup)
+│   │   ├── whatsapp.ts            # Send messages / download media via Meta Graph API
+│   │   └── scheduler.ts           # Cron job that dispatches due reminders
+│   └── types/
+│       └── index.ts               # Shared TypeScript types (DB rows, webhook payloads)
+├── supabase_schema.sql            # Postgres schema — run this in the Supabase SQL Editor
+├── .env.example                   # Environment variable template
+└── package.json
 ```
 
-## Prerequisites
+---
 
-- Node.js 18+
-- A [Supabase](https://supabase.com) project (free tier)
-- A [Google AI Studio](https://aistudio.google.com) API key for Gemini
-- A Meta developer app with the WhatsApp product added ([developers.facebook.com](https://developers.facebook.com))
+## 🚀 Getting Started
 
-## Setup
+### Prerequisites
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+- **Node.js 18+**
+- A [Supabase](https://supabase.com) project (free tier is sufficient)
+- A [Google AI Studio](https://aistudio.google.com) API key (Gemini 2.0 Flash)
+- A Meta developer app with the **WhatsApp** product configured ([developers.facebook.com](https://developers.facebook.com))
 
-2. **Configure environment variables** — copy `.env.example` to `.env` and fill in:
-
-   | Variable | Where to get it |
-   |---|---|
-   | `PORT` | Local port to run the server on (default `3000`) — omit in production, most hosts inject their own |
-   | `META_VERIFY_TOKEN` | Any string you choose — used to verify the webhook handshake with Meta |
-   | `CRON_SECRET` | Any random string you choose — required by `POST /cron/check-reminders` (see [Deployment](#deployment)) |
-   | `META_WHATSAPP_TOKEN` | Meta app → WhatsApp → API Setup (see [Access token](#access-token) below) |
-   | `META_PHONE_NUMBER_ID` | Meta app → WhatsApp → API Setup |
-   | `META_APP_SECRET` | Meta app → App Settings → Basic → App Secret |
-   | `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/apikey) |
-   | `SUPABASE_URL` | Supabase project → Settings → API |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase project → Settings → API (service role, not anon) |
-
-3. **Apply the database schema** — open the Supabase SQL Editor for your project and run the contents of `supabase_schema.sql`.
-
-4. **Expose your local server to Meta** — Meta needs a public HTTPS URL to deliver webhooks to. For local development, use a tunnel:
-   ```bash
-   cloudflared tunnel --url http://localhost:3000
-   ```
-
-5. **Configure the webhook** in your Meta app dashboard (`WhatsApp → Configuration`, or `/apps/<app-id>/webhooks/`):
-   - Callback URL: `https://<your-tunnel-url>/webhook`
-   - Verify Token: same value as `META_VERIFY_TOKEN`
-   - Subscribe to the `messages` field
-   - **Important:** the WhatsApp Business Account must be explicitly subscribed to *your* app (`POST /{WABA-ID}/subscribed_apps`) — the guided setup doesn't always do this automatically. See [Troubleshooting](#troubleshooting).
-
-## Running
+### 1 — Install Dependencies
 
 ```bash
-npm run dev     # development, auto-restart on file changes
-npm run build   # compile TypeScript to dist/
-npm start        # run the compiled build
+npm install
 ```
 
-## Deployment
+### 2 — Configure Environment Variables
 
-Local development uses a tunnel (`cloudflared`) so Meta can reach your machine, but a
-tunnel dies whenever that process stops — it's fine for testing, not for anything meant
-to run unattended. Production uses free-tier hosting instead:
+Copy `.env.example` to `.env` and fill in every value:
 
-1. **Host the server** — e.g. [Render](https://render.com), free tier:
-   - Build command: `npm install && npm run build`
-   - Start command: `npm start`
-   - Add every variable from the [environment variables](#setup) table above **except**
-     `PORT` (the host injects its own).
-   - Once deployed, update the Meta webhook Callback URL (see step 5 above) to your
-     host's permanent URL, e.g. `https://your-app.onrender.com/webhook`.
+| Variable | Description | Where to Get It |
+|---|---|---|
+| `PORT` | Local server port (default `3000`) | Set manually; omit in production — hosts inject their own |
+| `META_VERIFY_TOKEN` | Arbitrary string for webhook handshake | Choose any secret string |
+| `CRON_SECRET` | Guards `POST /cron/check-reminders` | Choose any secret string |
+| `META_WHATSAPP_TOKEN` | WhatsApp access token | Meta app → WhatsApp → API Setup |
+| `META_PHONE_NUMBER_ID` | Your WhatsApp phone number ID | Meta app → WhatsApp → API Setup |
+| `META_APP_SECRET` | Used for HMAC signature verification | Meta app → App Settings → Basic |
+| `GEMINI_API_KEY` | Gemini API key | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| `SUPABASE_URL` | Your Supabase project URL | Supabase → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (not the anon key) | Supabase → Settings → API |
 
-2. **Keep reminders firing while the host sleeps** — free web services on most hosts
-   spin down after a period of inactivity, which stops the internal `node-cron` tick
-   along with everything else. An external scheduler works around this: it hits
-   `POST /cron/check-reminders` once a minute, which wakes a sleeping service *and*
-   triggers the same reminder-dispatch logic in one request.
-   - Sign up at [cron-job.org](https://cron-job.org) (free, supports 1-minute intervals).
-   - Create a job: URL = `https://your-app.onrender.com/cron/check-reminders`,
-     method **POST**, schedule **every 1 minute**.
-   - Under the job's Advanced tab, add a header: `x-cron-secret` = your `CRON_SECRET`
-     value. Requests without a matching header get `401`.
+### 3 — Apply the Database Schema
 
-   Because the free host can be slow to wake from sleep, cron ticks can end up
-   overlapping (e.g. a request queues behind a cold start that takes longer than the
-   1-minute interval). To stay safe under that, each reminder is **atomically claimed**
-   (a conditional `pending → sent` update) before it's sent — see
-   `claimReminder()` in `src/services/supabase.ts` — so only one overlapping run can
-   ever send a given reminder. A failed send reverts the claim back to `pending` so
-   it's retried on the next tick instead of being lost.
+Open the **SQL Editor** in your Supabase project dashboard and run the contents of `supabase_schema.sql`.
 
-## Security
+### 4 — Expose Your Local Server
 
-- **Webhook signature verification** — every POST to `/webhook` is validated against Meta's `X-Hub-Signature-256` header (HMAC-SHA256 over the raw body, keyed with `META_APP_SECRET`). Requests without a valid signature are rejected with `401`. If `META_APP_SECRET` isn't set, verification is skipped with a loud warning — don't run that way in production.
-- **Duplicate delivery protection** — Meta retries webhook deliveries it can't confirm were received. Each message ID is atomically claimed in the `processed_messages` table before any processing happens, so retries are skipped rather than double-processed.
-- **Duplicate reminder protection** — see [Deployment](#deployment); reminders are atomically claimed before sending so overlapping cron runs can't send the same one twice.
+Meta requires a public HTTPS URL to deliver webhook events. Use a tunnel for local development:
 
-## Access token
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
 
-The token you get from the WhatsApp "Try it out" quick-start page expires after 24 hours. For anything beyond a quick test, generate a **permanent token** via a System User:
+### 5 — Configure the Meta Webhook
+
+In your Meta app dashboard, go to **WhatsApp → Configuration**:
+
+- **Callback URL:** `https://<your-tunnel-url>/webhook`
+- **Verify Token:** same value as `META_VERIFY_TOKEN`
+- **Subscribed Fields:** `messages`
+
+> [!IMPORTANT]
+> The WhatsApp Business Account (WABA) must be explicitly subscribed to *your* app. The guided quick-start flow sometimes skips this. See [Troubleshooting](#-troubleshooting) below.
+
+---
+
+## 🧪 Running the App
+
+```bash
+npm run dev      # Development mode — auto-restarts on file changes
+npm run build    # Compile TypeScript → dist/
+npm start        # Run the compiled build
+```
+
+---
+
+## ☁️ Deployment
+
+### Host the Server
+
+[Render](https://render.com) (free tier) works well out of the box:
+
+| Setting | Value |
+|---|---|
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+| Environment Variables | All variables from the table above, except `PORT` |
+
+Once deployed, update the Meta webhook Callback URL to your host's permanent URL (e.g. `https://your-app.onrender.com/webhook`).
+
+### Keep Reminders Firing During Sleep
+
+Free-tier hosts spin down after inactivity, pausing the internal cron tick. An external scheduler keeps things alive:
+
+1. Sign up at [cron-job.org](https://cron-job.org) (free, supports 1-minute intervals).
+2. Create a job pointing to `POST https://your-app.onrender.com/cron/check-reminders`.
+3. Under the **Advanced** tab, add the header `x-cron-secret: <your CRON_SECRET value>`.
+
+> [!TIP]
+> Each reminder is **atomically claimed** (a conditional `pending → sent` update) before it's sent, so overlapping cron runs from a slow cold-start can never double-fire the same reminder. A failed send reverts the claim back to `pending` for the next tick.
+
+---
+
+## 🔐 Security
+
+- **Webhook Signature Verification** — every `POST /webhook` is validated against Meta's `X-Hub-Signature-256` header (HMAC-SHA256 over the raw body, keyed with `META_APP_SECRET`). Requests without a valid signature are rejected with `401`.
+- **Message Deduplication** — Meta retries unconfirmed deliveries. Each message ID is atomically claimed in `processed_messages` before processing, so retries are silently discarded.
+- **Reminder Deduplication** — reminders use the same atomic-claim pattern to prevent double-sending under overlapping cron runs.
+
+> [!CAUTION]
+> Never run in production with `META_APP_SECRET` unset. Without it, signature verification is skipped entirely and the webhook endpoint is unauthenticated.
+
+---
+
+## 🔑 Generating a Permanent WhatsApp Token
+
+The token from the "Try it out" quick-start expires after **24 hours**. For production, generate a permanent one via a System User:
 
 1. Go to [business.facebook.com/settings](https://business.facebook.com/settings) → **Users → System Users**.
-2. Add a system user (role: Admin) if you don't have one.
-3. **Add Assets** → assign your app *and* your WhatsApp Business Account to it with full control.
-4. Back on the system user, **Generate New Token** → select your app → check `whatsapp_business_messaging` and `whatsapp_business_management` → expiration: **Never**.
-5. Copy the token into `META_WHATSAPP_TOKEN`. It won't expire unless revoked.
+2. Add a System User with the **Admin** role.
+3. Click **Add Assets** → assign your app *and* your WhatsApp Business Account (full control).
+4. Click **Generate New Token** → select your app → check `whatsapp_business_messaging` and `whatsapp_business_management` → set expiration to **Never**.
+5. Copy the token into `META_WHATSAPP_TOKEN`. It won't expire unless manually revoked.
 
-## Troubleshooting
+---
 
-**Webhook is verified but no messages arrive** — the WhatsApp Business Account may be subscribed to a different app (a known quirk of the test-number quick-start flow). Check with:
+## 🛠️ Troubleshooting
+
+**Webhook verifies but no messages arrive**
+
+The WhatsApp Business Account may be subscribed to a different app — a known quirk of the quick-start flow. Check:
+
 ```bash
 curl "https://graph.facebook.com/v21.0/<WABA_ID>/subscribed_apps" \
   -H "Authorization: Bearer <META_WHATSAPP_TOKEN>"
 ```
+
 If your app isn't listed, subscribe it:
+
 ```bash
 curl -X POST "https://graph.facebook.com/v21.0/<WABA_ID>/subscribed_apps" \
   -H "Authorization: Bearer <META_WHATSAPP_TOKEN>"
 ```
 
-## License
+---
 
-MIT
+## 📄 License
+
+This project is licensed under the **MIT License with Attribution Requirement**.  
+See the [LICENSE](./LICENSE) file for full terms.
+
+Any use or derivative of this project must include visible credit to **Sam Musoni** as the original author.
+
+---
+
+<div align="center">
+
+Made with ☕ by [Sam Musoni](https://github.com/nshh123)
+
+</div>

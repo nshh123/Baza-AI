@@ -15,8 +15,8 @@
     "supabase",
     "assistant"
   ],
-  "author": "",
-  "license": "MIT",
+  "author": "Sam Musoni (nshh123) <nshutisam61@gmail.com>",
+  "license": "MIT-with-Attribution",
   "dependencies": {
     "@google/genai": "latest",
     "@supabase/supabase-js": "^2.48.1",
