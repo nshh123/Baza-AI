@@ -1,12 +1,10 @@
 import cron from 'node-cron';
 import { getDueReminders, claimReminder, revertReminderToPending, rescheduleRecurringReminder } from './supabase';
 import { sendWhatsAppMessage, sendWhatsAppTemplate } from './whatsapp';
-import { checkAndSendDailyDigests } from './digest';
+import { checkAndSendDailyDigests, checkAndSendShopReports } from './digest';
 
 /**
  * Check for due reminders and dispatch them over WhatsApp.
- * Called both by the internal cron tick and by the external /cron/check-reminders
- * endpoint, since a free-tier host may be asleep when the internal tick would fire.
  */
 export async function checkAndDispatchReminders(): Promise<number> {
   try {
@@ -20,8 +18,6 @@ export async function checkAndDispatchReminders(): Promise<number> {
       const recipientPhone = reminder.users?.phone_number;
       if (!recipientPhone) continue;
 
-      // Claim before sending so overlapping runs (e.g. cron triggers stacking up
-      // during a slow cold start) can't both send the same reminder.
       const claimed = await claimReminder(reminder.id!);
       if (!claimed) {
         console.log(`⏭️ Skipping reminder ${reminder.id} — already claimed by a concurrent run`);
@@ -31,10 +27,6 @@ export async function checkAndDispatchReminders(): Promise<number> {
       const recurrenceSuffix = reminder.recurrence ? ` (repeats ${reminder.recurrence})` : '';
       const reminderMessage = `${reminder.message}${recurrenceSuffix}`;
 
-      // Reminders are business-initiated and may land well outside the 24-hour
-      // customer service window, where plain text gets rejected on production
-      // numbers. Try the approved template first; fall back to plain text if it
-      // isn't approved (yet, or ever gets un-approved) rather than failing outright.
       let sentSuccess = await sendWhatsAppTemplate(recipientPhone, 'reminder_notification', 'en', {
         reminder_message: reminderMessage,
       });
@@ -50,7 +42,7 @@ export async function checkAndDispatchReminders(): Promise<number> {
         }
       } else {
         console.error(`❌ Failed to send reminder "${reminder.message}" to ${recipientPhone}`);
-        await revertReminderToPending(reminder.id!); // retry on the next tick
+        await revertReminderToPending(reminder.id!);
       }
     }
 
@@ -62,22 +54,29 @@ export async function checkAndDispatchReminders(): Promise<number> {
 }
 
 /**
- * Runs both scheduled jobs — reminder dispatch and daily digests — in one tick.
- * Called by both the internal cron and the external /cron/check-reminders endpoint.
+ * Runs all scheduled jobs — reminder dispatch, personal digests, and shop morning/closing reports.
  */
-export async function runScheduledTasks(): Promise<{ remindersDispatched: number; digestsSent: number }> {
-  const [remindersDispatched, digestsSent] = await Promise.all([
+export async function runScheduledTasks(): Promise<{
+  remindersDispatched: number;
+  digestsSent: number;
+  shopMorningBriefsSent: number;
+  shopClosingReportsSent: number;
+}> {
+  const [remindersDispatched, digestsSent, shopReports] = await Promise.all([
     checkAndDispatchReminders(),
     checkAndSendDailyDigests(),
+    checkAndSendShopReports(),
   ]);
-  return { remindersDispatched, digestsSent };
+  return {
+    remindersDispatched,
+    digestsSent,
+    shopMorningBriefsSent: shopReports.morningBriefsSent,
+    shopClosingReportsSent: shopReports.closingReportsSent,
+  };
 }
 
 /**
  * Initialize background cron job to run scheduled tasks every minute.
- * This only fires while the process is actually running/awake — on a free-tier host
- * that sleeps when idle, /cron/check-reminders (triggered by an external scheduler)
- * is the mechanism that's actually relied on to keep things firing on time.
  */
 export function initScheduler(): void {
   console.log('⏰ Scheduler initialized. Polling every minute...');

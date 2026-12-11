@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { UserProfile, ConversationMessage, Memory, Task, Reminder } from '../types';
+import { UserProfile, ConversationMessage, Memory, Task, Reminder, AssistantMode, PreferredLanguage } from '../types';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -60,6 +60,30 @@ export async function updateUserTimezone(userId: string, timezone: string): Prom
     await supabase.from('users').update({ timezone }).eq('id', userId);
   } catch (error: any) {
     console.error('❌ Error updating user timezone:', error.message);
+  }
+}
+
+/**
+ * Update a user's assistant mode ('personal' | 'shop').
+ */
+export async function updateUserMode(userId: string, mode: AssistantMode): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('users').update({ mode }).eq('id', userId);
+  } catch (error: any) {
+    console.error('❌ Error updating user mode:', error.message);
+  }
+}
+
+/**
+ * Update a user's preferred language ('rw' | 'en' | 'fr').
+ */
+export async function updateUserLanguage(userId: string, language: PreferredLanguage): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('users').update({ preferred_language: language }).eq('id', userId);
+  } catch (error: any) {
+    console.error('❌ Error updating user preferred language:', error.message);
   }
 }
 
