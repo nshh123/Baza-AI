@@ -53,7 +53,8 @@ import {
 import { parseMoMoSmsMessages } from '../utils/momoParser';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const FALLBACK_GEMINI_MODEL = 'gemini-flash-lite-latest';
 const ai = GEMINI_API_KEY ? new GoogleGenAI({ apiKey: GEMINI_API_KEY }) : null;
 
 /**
@@ -435,7 +436,8 @@ const updateShopProfileDeclaration: FunctionDeclaration = {
 };
 
 /**
- * Retry a Gemini call on transient 503 / high-demand failures.
+ * Retry a Gemini call on transient 503 / high-demand failures, and fall back to
+ * `FALLBACK_GEMINI_MODEL` if the configured model returns 404 or stays unavailable.
  */
 async function generateContentWithRetry(params: Parameters<GoogleGenAI['models']['generateContent']>[0], maxRetries = 2) {
   let lastError: any;
@@ -444,8 +446,22 @@ async function generateContentWithRetry(params: Parameters<GoogleGenAI['models']
       return await ai!.models.generateContent(params);
     } catch (error: any) {
       lastError = error;
-      const isRetryable = /UNAVAILABLE|"code":\s*503|high demand/i.test(error?.message || '');
-      if (!isRetryable || attempt === maxRetries) throw error;
+      const msg = error?.message || '';
+      const isNotFound = /NOT_FOUND|"code":\s*404|no longer available/i.test(msg);
+      const isRetryable = /UNAVAILABLE|"code":\s*503|high demand/i.test(msg);
+
+      if (isNotFound && params.model !== FALLBACK_GEMINI_MODEL) {
+        console.warn(`⚠️ Model "${params.model}" unavailable (404), falling back to ${FALLBACK_GEMINI_MODEL}...`);
+        return await ai!.models.generateContent({ ...params, model: FALLBACK_GEMINI_MODEL });
+      }
+
+      if (!isRetryable || attempt === maxRetries) {
+        if (isRetryable && params.model !== FALLBACK_GEMINI_MODEL) {
+          console.warn(`⚠️ Model "${params.model}" overloaded (503), falling back to ${FALLBACK_GEMINI_MODEL}...`);
+          return await ai!.models.generateContent({ ...params, model: FALLBACK_GEMINI_MODEL });
+        }
+        throw error;
+      }
 
       const delayMs = 1500 * (attempt + 1);
       console.warn(`⚠️ Gemini call failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delayMs}ms...`);
