@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <!-- Squircle background: deep emerald-night to slate -->
+    <linearGradient id="bgGrad" x1="16" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1F1E" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <!-- Subtle upper-left ambient emerald glow -->
+    <radialGradient id="ambientGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(36 32) rotate(45) scale(86)">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Main WhatsApp-inspired emerald-to-teal gradient -->
+    <linearGradient id="markGrad" x1="28" y1="30" x2="96" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#25D366" />
+      <stop offset="52%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+
+    <!-- Warm Rwandan gold-to-cream gradient for AI spark -->
+    <linearGradient id="sparkGrad" x1="88" y1="22" x2="106" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer squircle badge (transparent outer canvas) -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)" />
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#ambientGlow)" />
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="27.25" stroke="#34D399" stroke-opacity="0.35" stroke-width="1.5" />
+
+  <!-- Central geometric speech-bubble mark -->
+  <path
+    d="M44 34H84C91.732 34 98 40.268 98 48V74C98 81.732 91.732 88 84 88H52.5L34.5 99.5C32.5 100.8 30 99.35 30 97V48C30 40.268 36.268 34 44 34Z"
+    fill="url(#markGrad)"
+  />
+
+  <!-- Inner stylized ledger / "B" bars inside the speech bubble -->
+  <rect x="44" y="48" width="26" height="6" rx="3" fill="#0B1F1E" />
+  <rect x="44" y="58.5" width="38" height="6" rx="3" fill="#0B1F1E" />
+  <rect x="44" y="69" width="22" height="6" rx="3" fill="#0B1F1E" />
+
+  <!-- Crisp 4-point Gemini AI spark at top-right corner of the bubble -->
+  <path
+    d="M97 21L100.2 28.8L108 32L100.2 35.2L97 43L93.8 35.2L86 32L93.8 28.8L97 21Z"
+    fill="url(#sparkGrad)"
+  />
+</svg>

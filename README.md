@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🤖🏪 Baza AI
+<img src="./assets/logo.svg" alt="Baza AI" width="104" height="104" />
+
+# Baza AI
 
 ### Multimodal WhatsApp AI Personal Assistant & Rwandan Micro-Commerce Bookkeeping Engine
 
@@ -169,6 +171,7 @@ Baza-AI/
 │   ├── CODEOWNERS                 # Default PR review routing
 │   ├── PULL_REQUEST_TEMPLATE.md   # Architectural & free-tier PR checklist
 │   └── dependabot.yml             # Grouped weekly dependency maintenance
+├── assets/logo.svg                # Vector brand icon
 ├── src/
 │   ├── index.ts                   # Express server, rawBody capture, /webhook & /cron routes
 │   ├── controllers/
