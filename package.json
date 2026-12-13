@@ -39,8 +39,8 @@
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@google/genai": "latest",
-    "@supabase/supabase-js": "^2.48.1",
-    "axios": "^1.7.9",
+    "@supabase/supabase-js": "^2.120.0",
+    "axios": "^1.22.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "node-cron": "^3.0.3"
