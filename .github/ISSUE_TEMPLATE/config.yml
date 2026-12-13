@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a Security Vulnerability
+    url: https://github.com/nshh123/Baza-AI/blob/main/SECURITY.md
+    about: Please report security issues privately rather than opening a public issue.
+  - name: 📖 Read the Architecture & Setup Guide
+    url: https://github.com/nshh123/Baza-AI#readme
+    about: Review local setup, Meta Cloud API webhook wiring, and free-tier deployment instructions.

@@ -1,0 +1,48 @@
+name: ✨ Feature Request / Enhancement
+description: Propose a new capability, Gemini tool, Mobile Money SMS format, or localization improvement.
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Target Scope
+      options:
+        - "🏪 Shop Assistant Mode (Umucuruzi)"
+        - "👤 Personal Assistant Mode"
+        - "📩 Mobile Money / Payment SMS Parsing"
+        - "🌍 Localization (Kinyarwanda / English / French)"
+        - "⚙️ Infrastructure, Testing & Developer Experience"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: User Problem or Use Case
+      description: Who benefits from this (e.g., boutique owner, hardware merchant, student) and what friction does it solve?
+      placeholder: "Shopkeepers using Airtel Money cannot currently forward SMS receipts for automatic ledger entry..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how it should feel on WhatsApp and any architectural thoughts.
+    validations:
+      required: true
+
+  - type: textarea
+    id: free_tier
+    attributes:
+      label: Free-Tier & Quota Considerations (Optional)
+      description: Can this run deterministically without extra paid APIs or excessive Gemini calls?
+      placeholder: "Uses a deterministic regex pre-parser in src/utils/ before invoking Gemini..."
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution Interest
+      options:
+        - label: I would like to implement this feature and submit a Pull Request!

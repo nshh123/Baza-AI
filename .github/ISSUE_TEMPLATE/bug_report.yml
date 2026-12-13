@@ -1,0 +1,76 @@
+name: 🐛 Bug Report
+description: Report a defect in Shop Mode, Personal Mode, MoMo SMS parsing, OCR staging, or scheduled digests.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report!
+        > ⚠️ **Privacy Warning:** Please **scrub all real phone numbers, customer names, Mobile Money `TxId`s, and API tokens** before submitting logs or sample messages.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area / Mode
+      options:
+        - "🏪 Shop Assistant Mode (Umucuruzi — sales, amadeni, stock, reports)"
+        - "📩 MTN MoMo SMS Parser"
+        - "📸 Ikaye Notebook Photo OCR & Batch Staging"
+        - "👤 Personal Assistant Mode (tasks, reminders, memory)"
+        - "⏰ Proactive Digests / Cron Scheduler"
+        - "📡 WhatsApp Webhook / Media / Formatting"
+        - "🗄️ Supabase Schema / Persistence"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: modality
+    attributes:
+      label: Input Modality & Language
+      multiple: true
+      options:
+        - "Text"
+        - "Voice Note (Audio)"
+        - "Image / Photo"
+        - "Forwarded MoMo SMS"
+        - "Interactive Quick-Reply Button"
+        - "Kinyarwanda (rw)"
+        - "English (en)"
+        - "French (fr)"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Concisely describe the unexpected behavior.
+      placeholder: "When forwarding a Kinyarwanda MTN MoMo withdrawal SMS, the fee was not extracted..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact anonymized input or sequence of actions to trigger the bug.
+      placeholder: |
+        1. Switch to Shop Mode (`🏪 Umucuruzi`)
+        2. Send anonymized message: `"..."`
+        3. Observe reply / ledger state
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should Baza AI have done or replied instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Anonymized Sample (Optional)
+      render: shell
+      placeholder: "Paste sanitized terminal logs or anonymized SMS format here..."

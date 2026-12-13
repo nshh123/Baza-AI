@@ -114,10 +114,10 @@ export function parseMoMoSmsMessages(messageText: string): ParsedMoMoSms[] {
   const normalized = messageText
     .replace(/\r\n/g, '\n')
     .replace(/(?=\*(?:162|165)\*)/g, '\n\n')
-    .replace(/(?=\bYou have received\s+[\d,]+\s*RWF)/gi, '\n\n')
-    .replace(/(?=\bTxId\s*:\s*\d+\s*\.\s*Your payment)/gi, '\n\n')
-    .replace(/(?=\bWakiriye\s+[\d,]+\s*RWF)/gi, '\n\n')
-    .replace(/(?=\bWishyuye\s+[\d,]+\s*RWF)/gi, '\n\n');
+    .replace(/(?<=\s)(?=\bYou have received\s+[\d,]+\s*RWF)/gi, '\n\n')
+    .replace(/(?<=\s)(?=\bTxId\s*:\s*\d+\s*\.\s*Your payment)/gi, '\n\n')
+    .replace(/(?<=\s)(?=\bWakiriye\s+[\d,]+\s*RWF)/gi, '\n\n')
+    .replace(/(?<=\s)(?=\bWishyuye\s+[\d,]+\s*RWF)/gi, '\n\n');
 
   const blocks = normalized
     .split(/\n{2,}/)

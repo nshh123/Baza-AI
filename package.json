@@ -1,22 +1,42 @@
 {
   "name": "baza-ai",
   "version": "1.0.0",
-  "description": "Baza AI - A 100% free-tier WhatsApp AI Personal Assistant built with Node.js, TypeScript, Gemini 2.0, Supabase, and Meta Cloud API",
+  "description": "Baza AI — A free-tier WhatsApp AI Personal & Rwandan Shop Assistant built with Node.js, TypeScript, Google Gemini, Supabase, and Meta Cloud API.",
   "main": "dist/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nshh123/Baza-AI.git"
+  },
+  "homepage": "https://github.com/nshh123/Baza-AI#readme",
+  "bugs": {
+    "url": "https://github.com/nshh123/Baza-AI/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node-dev --respawn --transpile-only src/index.ts"
+    "typecheck": "tsc --noEmit",
+    "test": "node -e \"const fs=require('fs'),cp=require('child_process');const files=fs.readdirSync('tests').filter(f=>f.endsWith('.test.ts')).map(f=>'tests/'+f);cp.execFileSync(process.execPath,['-r','ts-node/register','--test',...files],{stdio:'inherit'});\""
   },
   "keywords": [
     "whatsapp",
-    "ai",
+    "whatsapp-bot",
+    "ai-assistant",
     "gemini",
     "supabase",
-    "assistant"
+    "typescript",
+    "rwanda",
+    "kinyarwanda",
+    "mobile-money",
+    "mtn-momo",
+    "bookkeeping",
+    "micro-commerce"
   ],
   "author": "Sam Musoni (nshh123) <nshutisam61@gmail.com>",
-  "license": "MIT-with-Attribution",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@google/genai": "latest",
     "@supabase/supabase-js": "^2.48.1",
